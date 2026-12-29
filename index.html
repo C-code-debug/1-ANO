@@ -116,4 +116,35 @@ $('lista').innerHTML=['Dar o abraço mais demorado do mundo','Jogar juntos, lado
 let pontos=0;const h=document.createElement('button');h.textContent='♥';h.setAttribute('aria-label','Pegar coração');$('jogo').appendChild(h);
 function mover(){h.style.left=Math.random()*78+'%';h.style.top=Math.random()*75+'%'}
 h.onclick=()=>{pontos++;if(pontos<10){$('placar').textContent=pontos+' de 10';mover()}else{h.remove();$('placar').textContent='Você ganhou o meu coração. Mas ele já era seu há um ano.';chuva()}};mover();
-</script></body></html>
+</script><style>
+#ceu{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:7}
+.noite{background:radial-gradient(circle at 15% 20%,#6a3f9a66,transparent 45%),radial-gradient(circle at 85% 75%,#2f6fb055,transparent 45%),#171a38}
+button,summary,figure,.c{-webkit-tap-highlight-color:transparent;transition:transform .25s}
+button:active{transform:scale(.93)}
+.pulo{animation:pulo .6s}@keyframes pulo{30%{scale:1.07}60%{scale:.97}}
+@media(hover:hover){.c:hover,figure:hover{transform:translateY(-6px)}}
+@media(max-width:600px){
+body{font-size:17px}section{padding:56px 16px}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nums div{min-width:0;padding:12px}.nums b{font-size:34px}.nums h3{grid-column:1/-1}
+.gal{grid-template-columns:1fr}.hero{min-height:100svh;padding:40px 18px}button{min-height:48px}
+}
+</style>
+<canvas id="ceu" aria-hidden="true"></canvas>
+<script>
+(()=>{
+const c=document.getElementById('ceu'),x=c.getContext('2d'),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+if(calmo)return;
+let W,H,p=[],ult=0;const cores=['#fff','#ffd166','#ff7a96','#b9a4ff','#8fd8ff'];
+function tam(){const d=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0)}
+tam();addEventListener('resize',tam);
+function solta(px,py,n,forca,formas){for(let i=0;i<n&&p.length<250;i++)p.push({x:px,y:py,vx:(Math.random()-.5)*forca,vy:(Math.random()-.5)*forca,v:1,t:8+Math.random()*12,c:cores[Math.random()*5|0],f:formas[Math.random()*formas.length|0]})}
+addEventListener('pointerdown',e=>{solta(e.clientX,e.clientY,14,6,['✦','✧','♥']);const el=e.target.closest('.c,figure,summary,.lista label');if(el){el.classList.remove('pulo');void el.offsetWidth;el.classList.add('pulo')}});
+function rastro(px,py){if(Date.now()-ult>60){ult=Date.now();solta(px,py,2,2,['✦','·'])}}
+addEventListener('pointermove',e=>{if(e.pointerType==='mouse')rastro(e.clientX,e.clientY)});
+addEventListener('touchmove',e=>rastro(e.touches[0].clientX,e.touches[0].clientY),{passive:true});
+setInterval(()=>solta(Math.random()*W,Math.random()*H,1,.3,['✦','✧']),350);
+setInterval(()=>p.push({x:Math.random()*W*.6,y:Math.random()*H*.4,vx:9,vy:4,v:1,t:20,c:'#b9a4ff',f:'★',cauda:1}),4500);
+(function anda(){x.clearRect(0,0,W,H);p=p.filter(q=>q.v>0);for(const q of p){q.x+=q.vx;q.y+=q.vy;q.v-=.016;x.globalAlpha=Math.max(q.v,0);x.fillStyle=x.shadowColor=q.c;x.shadowBlur=10;x.font=q.t+'px serif';x.fillText(q.f,q.x,q.y);if(q.cauda){x.strokeStyle=q.c;x.lineWidth=2;x.beginPath();x.moveTo(q.x+6,q.y-6);x.lineTo(q.x-q.vx*8,q.y-q.vy*8);x.stroke()}}requestAnimationFrame(anda)})();
+})();
+</script>
+</body></html>
